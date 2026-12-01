@@ -1,0 +1,84 @@
+name: publish
+
+# A release: push a tag vX.Y.Z whose version is the one in package.json and server.json.
+# npm first (the MCP registry checks that the package exists), then the official MCP registry.
+#
+# No secret is stored for either:
+# - npm: trusted publishing (OIDC). Set it up once on npmjs.com, in the package's settings, after the first version is
+#   published by hand: GitHub Actions, organization brandid-group, repository contactid-outreach-MCP, workflow
+#   publish.yml, and allow "npm publish". A version already on npm (the first one, published by hand) is skipped here.
+# - MCP registry: GitHub OIDC grants this organization's namespace, io.github.brandid-group/*.
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+  id-token: write   # npm trusted publishing (with provenance) and the MCP registry's sign-in
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.1   # pinned on purpose; change it deliberately, never to "latest"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: npm 11.5.1 or later (trusted publishing)
+        run: npm install -g npm@11 && npm --version
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run docs:check
+      - name: the tag, package.json and server.json name the same version
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          node -e "
+            const p = require('./package.json'), s = require('./server.json');
+            const tag = process.argv[1];
+            const all = [p.version, s.version, ...s.packages.map(x => x.version)];
+            if (!all.every(v => v === tag)) { console.error('versions differ:', tag, all.join(' ')); process.exit(1); }
+            if (p.mcpName !== s.name) { console.error('package.json mcpName must equal server.json name'); process.exit(1); }
+            if (!s.packages.every(x => x.identifier === p.name)) { console.error('server.json packages must name ' + p.name); process.exit(1); }
+          " "$TAG"
+      - name: publish to npm (skipped when this version is already there)
+        run: |
+          NAME="$(node -p "require('./package.json').name")"; VERSION="$(node -p "require('./package.json').version")"
+          if [ "$(npm view "$NAME@$VERSION" version 2>/dev/null)" = "$VERSION" ]; then
+            echo "$NAME@$VERSION is already on npm: not published again"
+          else
+            npm publish --access public
+          fi
+      - name: wait until npm shows the version (the MCP registry reads it)
+        run: |
+          NAME="$(node -p "require('./package.json').name")"; VERSION="$(node -p "require('./package.json').version")"
+          for i in $(seq 1 24); do
+            [ "$(npm view "$NAME@$VERSION" version 2>/dev/null)" = "$VERSION" ] && exit 0
+            sleep 5
+          done
+          echo "$NAME@$VERSION is still not visible on npm after 2 minutes"; exit 1
+      - name: install cosign
+        uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+      - name: download and verify mcp-publisher
+        run: |
+          set -euo pipefail
+          os="$(uname -s | tr '[:upper:]' '[:lower:]')"
+          arch="$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')"
+          archive="mcp-publisher_${os}_${arch}.tar.gz"
+          base_url="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+          curl --fail --location --silent --show-error --output "$archive" "$base_url/$archive"
+          curl --fail --location --silent --show-error --output "$archive.sigstore.json" "$base_url/$archive.sigstore.json"
+          cosign verify-blob \
+            --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "$archive"
+          tar xzf "$archive" mcp-publisher
+          rm -f "$archive" "$archive.sigstore.json"
+      - name: publish to the MCP registry
+        run: |
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish

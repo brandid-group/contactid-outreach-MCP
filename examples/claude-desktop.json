@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "contactid": {
+      "command": "npx",
+      "args": ["-y", "@contactid/mcp"]
+    }
+  }
+}

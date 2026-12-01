@@ -1,0 +1,59 @@
+{
+  "name": "@contactid/mcp",
+  "version": "0.1.0",
+  "description": "Use contactID (contact form outreach) from Claude Desktop, Cursor, VS Code and any MCP client: a small stdio bridge to the contactID MCP server.",
+  "mcpName": "io.github.brandid-group/contactid-outreach-mcp",
+  "type": "module",
+  "bin": {
+    "contactid-mcp": "src/index.js"
+  },
+  "main": "src/index.js",
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE",
+    "NOTICE",
+    "CHANGELOG.md",
+    "server.json"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test",
+    "lint": "node --check src/index.js && node --check src/proxy.js && node --check src/oauth.js && node --check src/store.js && node --check src/doctor.js && node --check src/config.js && node --check src/log.js",
+    "docs:tools": "node scripts/gen-tool-docs.js",
+    "docs:check": "node scripts/gen-tool-docs.js --check"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "contactid",
+    "contact-form",
+    "outreach",
+    "lead-generation",
+    "claude",
+    "cursor",
+    "ai-agent"
+  ],
+  "homepage": "https://contactid.ai/ai-assist-guide",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/brandid-group/contactid-outreach-MCP.git"
+  },
+  "bugs": {
+    "url": "https://github.com/brandid-group/contactid-outreach-MCP/issues"
+  },
+  "license": "Apache-2.0",
+  "author": "contactID (https://contactid.ai)",
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2"
+  },
+  "optionalDependencies": {
+    "@napi-rs/keyring": "^2.1.2"
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "servers": {
+    "contactid": { "type": "http", "url": "https://contactid.ai/mcp" }
+  }
+}

@@ -1,0 +1,11 @@
+node_modules/
+.env
+.env.*
+!.env.example
+*.log
+*.tgz
+.DS_Store
+coverage/
+# a sign-in never belongs in a repository (the bridge keeps it in the user's settings folder, not here)
+credentials*.json
+*.lock.tmp
