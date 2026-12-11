@@ -180,6 +180,9 @@ the bridge and talk to `https://contactid.ai/mcp` directly.
    and "Let AI apps use contactID on this computer" on.
 4. **A tool is missing or refused:** the app was connected with less access. Change it on the AI Assist page.
 5. **"Too many requests":** wait the time the answer names (90 calls a minute, 3,000 a day for each account).
+6. **It worked before, and now every request fails ("Internal error" in ChatGPT, or 410):** the app was connected before
+   November 18, 2026 with contactID's old address, which closed on December 2. Remove contactID in the app and add it
+   again with `https://contactid.ai/mcp`. No access needs changing.
 
 More: [docs/troubleshooting.md](docs/troubleshooting.md), the [guide](https://contactid.ai/ai-assist-guide?utm_source=github&utm_medium=mcp&utm_campaign=readme_guide), or `npx @contactid/mcp doctor`.
 

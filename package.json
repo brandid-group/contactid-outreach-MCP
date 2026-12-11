@@ -1,6 +1,6 @@
 {
   "name": "@contactid/mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Use contactID (contact form outreach) from Claude Desktop, Cursor, VS Code and any MCP client: a small stdio bridge to the contactID MCP server.",
   "mcpName": "io.github.brandid-group/contactid-outreach-mcp",
   "type": "module",

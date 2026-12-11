@@ -11,6 +11,11 @@ Enterprise or Edu workspace, on the web. On Pro, ChatGPT can only look things up
 
 ChatGPT changes its menus often: if yours look different, look for adding an app or connector by its address.
 
+Connected before November 18, 2026? That app still calls contactID's old address, which closed on December 2, 2026, so
+every request fails with `-32603: Internal error`, even one that only reads. Delete the app in ChatGPT (**Settings**,
+**Apps**) and create it again with `https://contactid.ai/mcp`. No access needs changing. See
+[troubleshooting](../docs/troubleshooting.md).
+
 Codex (the CLI, its IDE extension and the ChatGPT desktop app share the setup):
 
 ```

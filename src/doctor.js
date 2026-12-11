@@ -3,18 +3,19 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { bridgeFetch } from './proxy.js';
-import { VERSION } from './config.js';
+import { VERSION, MOVED_NOTE } from './config.js';
 import { redact } from './log.js';
 
 const OK = 'ok  ', NO = 'FAIL', NOTE = 'note';
 
 /** Returns { ok, lines, state } where state is connected | not_signed_in | sign_in_ended | unreachable. */
-export async function doctor({ url, auth, store, fetchFn = fetch }) {
+export async function doctor({ url, auth, store, fetchFn = fetch, moved = false }) {
   const lines = [];
   const put = (mark, text) => lines.push(`${mark}  ${text}`);
   const major = Number(process.versions.node.split('.')[0]);
   put(major >= 18 ? OK : NO, `Node.js ${process.versions.node}${major >= 18 ? '' : ' (version 18 or newer is needed)'}`);
   put(OK, `contactid-mcp ${VERSION}, MCP address ${url}`);
+  if (moved) put(NOTE, MOVED_NOTE);
 
   // 1. can the server be reached at all (no sign-in needed for its public card)
   let card = null;

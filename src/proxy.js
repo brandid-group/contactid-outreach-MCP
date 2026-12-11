@@ -5,6 +5,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { SignInNeeded, Unreachable } from './oauth.js';
 import { log, redact } from './log.js';
+import { DEFAULT_URL } from './config.js';
 
 const META_VERSION = 'io.modelcontextprotocol/protocolVersion';
 
@@ -31,7 +32,9 @@ export async function asRpcAnswer(res, requests) {
   let body = null;
   try { body = JSON.parse(text); } catch { body = null; }
   const one = body && !Array.isArray(body) && body.error && typeof body.error === 'object' ? body.error : null;
-  const message = one && one.message ? String(one.message) : `contactID answered ${res.status}${res.status === 429 ? ' (too many requests; try again shortly)' : ''}.`;
+  // 410: an address that is no longer in use (contactID's old one closed on December 2, 2026); say where it is now
+  const why = res.status === 429 ? ' (too many requests; try again shortly)' : res.status === 410 ? `: this address is no longer in use. contactID's MCP address is ${DEFAULT_URL}` : '';
+  const message = one && one.message ? String(one.message) : `contactID answered ${res.status}${why}.`;
   const code = one && Number.isInteger(one.code) ? one.code : -32000;
   const out = requests.map(r => rpcError(r.id, code, redact(message).slice(0, 2000), one && one.data !== undefined ? one.data : { http_status: res.status }));
   return json(out.length === 1 ? out[0] : out);

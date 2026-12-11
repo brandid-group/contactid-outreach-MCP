@@ -7,12 +7,13 @@ import path from 'node:path';
 import http from 'node:http';
 import { fileURLToPath } from 'node:url';
 
-import { serverUrl, scopesFrom, configDir, SCOPES, DEFAULT_URL } from '../src/config.js';
+import { serverUrl, scopesFrom, configDir, SCOPES, DEFAULT_URL, MOVED_NOTE, isRetired } from '../src/config.js';
 import { redact } from '../src/log.js';
 import { Store, accountOf } from '../src/store.js';
 import { listenForCode, Auth, SignInNeeded } from '../src/oauth.js';
 import { requestsOf, asRpcAnswer, bridgeFetch } from '../src/proxy.js';
 import { parseArgs } from '../src/index.js';
+import { doctor } from '../src/doctor.js';
 import { filesFrom, HEADER } from '../scripts/gen-tool-docs.js';
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'cid-mcp-test-'));
@@ -200,6 +201,35 @@ test('a message of the stateless protocol gets its version and method in the hea
   assert.deepEqual([h.get('mcp-protocol-version'), h.get('mcp-method'), h.get('mcp-name')], ['2026-07-28', 'tools/call', 'get_account_overview']);
   await f('https://contactid.ai/mcp', { method: 'POST', body: JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/list' }) });
   assert.equal(h.get('mcp-method'), null, 'a client that started with initialize is left as it is');
+});
+
+test('settings that still name contactID\'s old address (closed on December 2, 2026) use the address of today and say what to change', async () => {
+  const OLD = 'https://contactid.brandid.app/mcp';
+  assert.equal(serverUrl(OLD).toString(), DEFAULT_URL);
+  assert.equal(serverUrl('http://CONTACTID.BRANDID.APP/mcp/?x=1#y').toString(), DEFAULT_URL, 'any spelling, http too: never sent there');
+  assert.throws(() => serverUrl('https://me:pw@contactid.brandid.app/mcp'), /user name or a password/);
+  assert.ok(isRetired(OLD) && isRetired('https://contactid.brandid.app') && !isRetired(DEFAULT_URL) && !isRetired('https://staging.contactid.ai/mcp') && !isRetired('not an address'));
+  assert.ok(MOVED_NOTE.includes(DEFAULT_URL) && !/brandid/.test(MOVED_NOTE) && !/[\u2013\u2014]/.test(MOVED_NOTE), MOVED_NOTE);
+  assert.equal(parseArgs(['--url', OLD], {}).url, OLD, 'the command line keeps what was given; serverUrl decides');
+  // doctor names it first, before anything is asked of the server
+  const card = async () => new Response(JSON.stringify({ serverInfo: { name: 'contactid', title: 'contactID', version: '1.0.0' }, tools: [] }), { status: 200, headers: { 'content-type': 'application/json' } });
+  const r = await doctor({ url: DEFAULT_URL, auth: {}, store: { async read() { return null; } }, fetchFn: card, moved: true });
+  assert.equal(r.state, 'not_signed_in');
+  assert.equal(r.lines[2], 'note  ' + MOVED_NOTE);
+  const plain = await doctor({ url: DEFAULT_URL, auth: {}, store: { async read() { return null; } }, fetchFn: card });
+  assert.ok(!plain.lines.some(l => l.startsWith('note')), 'nothing to say otherwise');
+});
+
+test('an address that is no longer in use (410) is said as that, with the address of today', async () => {
+  const auth = { async accessToken() { return 'k'; } };
+  const body = JSON.stringify({ jsonrpc: '2.0', id: 9, method: 'tools/call', params: { name: 'get_account_overview' } });
+  const gone = await bridgeFetch(auth, async () => new Response('Gone', { status: 410, headers: { 'content-type': 'text/plain' } }))('https://contactid.ai/mcp', { method: 'POST', body });
+  const g = await gone.json();
+  assert.deepEqual([gone.status, g.id, g.error.code, g.error.data], [200, 9, -32000, { http_status: 410 }]);
+  assert.equal(g.error.message, `contactID answered 410: this address is no longer in use. contactID's MCP address is ${DEFAULT_URL}.`);
+  // contactID's own words win when it sends them
+  const own = await bridgeFetch(auth, async () => new Response(JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Its own words.' } }), { status: 410 }))('https://contactid.ai/mcp', { method: 'POST', body });
+  assert.equal((await own.json()).error.message, 'Its own words.');
 });
 
 test('the command line', () => {

@@ -5,7 +5,7 @@
 //   npx @contactid/mcp login         sign in to contactID in the browser, before adding it to an app
 //   npx @contactid/mcp doctor        is it connected, what may the app do, is a computer ready to send
 //   npx @contactid/mcp logout        end the connection and forget the sign-in on this computer
-import { DEFAULT_URL, VERSION, serverUrl, scopesFrom } from './config.js';
+import { DEFAULT_URL, VERSION, MOVED_NOTE, serverUrl, scopesFrom, isRetired } from './config.js';
 import { Store } from './store.js';
 import { Auth } from './oauth.js';
 import { runProxy } from './proxy.js';
@@ -56,6 +56,10 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
   setQuiet(opts.quiet);
   let url, scopes;
   try { url = serverUrl(opts.url); scopes = scopesFrom(opts.scopes); } catch (err) { say(err.message); return 2; }
+  // settings that still name contactID's old address: the bridge works with the address of today, and says what to
+  // change (always shown, also with --quiet: the settings stay wrong until the user changes them)
+  const moved = isRetired(opts.url);
+  if (moved) say(MOVED_NOTE);
   const store = new Store(url.toString(), { env });
   const open = env.CONTACTID_MCP_BROWSER === 'none' ? async () => false : undefined;
 
@@ -71,7 +75,7 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
   }
   if (opts.command === 'doctor') {
     const auth = new Auth({ url, store, scopes, interactive: false });
-    const r = await doctor({ url: url.toString(), auth, store });
+    const r = await doctor({ url: url.toString(), auth, store, moved });
     process.stdout.write(r.lines.join('\n') + '\n');
     return r.ok ? 0 : 1;
   }

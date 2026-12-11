@@ -15,6 +15,20 @@ export const SCOPES = ['account:read', 'account:write', 'agents:read', 'agents:w
 const LOCAL = new Set(['localhost', '127.0.0.1', '[::1]']);
 
 /**
+ * Hosts contactID's MCP server used before and that are closed now: contactid.brandid.app was the address until
+ * November 18, 2026 and closed on December 2, 2026 (it answers 410 to everything, and the sign-ins made for it are
+ * refused). Settings still naming one are sent to DEFAULT_URL instead (a new sign-in follows), with a note to change
+ * them (MOVED_NOTE).
+ */
+export const RETIRED_HOSTS = ['contactid.brandid.app'];
+export const MOVED_NOTE = `contactID's old MCP address closed on December 2, 2026, so this bridge uses ${DEFAULT_URL}. Change the address in your MCP settings (--url or CONTACTID_MCP_URL) to ${DEFAULT_URL}, or remove it.`;
+
+/** Does this address name a host contactID no longer uses (RETIRED_HOSTS)? */
+export function isRetired(value) {
+  try { return RETIRED_HOSTS.includes(new URL(String(value)).hostname.toLowerCase()); } catch { return false; }
+}
+
+/**
  * The MCP address to use: https only, or http on this computer (development and tests). A sign-in key must never
  * travel over plain http to another machine, whatever a config file or a flag says.
  */
@@ -22,6 +36,8 @@ export function serverUrl(value) {
   let u;
   try { u = new URL(String(value || DEFAULT_URL)); } catch { throw new Error(`"${value}" is not an address. The contactID MCP address is ${DEFAULT_URL}`); }
   if (u.username || u.password) throw new Error('The MCP address may not contain a user name or a password.');
+  // an address contactID closed: its sign-ins are refused and it answers nothing, so the address of today is used
+  if (RETIRED_HOSTS.includes(u.hostname)) return new URL(DEFAULT_URL);
   const local = LOCAL.has(u.hostname);
   if (u.protocol !== 'https:' && !(u.protocol === 'http:' && local)) throw new Error(`The MCP address must start with https:// (got ${u.protocol}//${u.host}).`);
   u.hash = ''; u.search = '';

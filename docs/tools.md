@@ -133,14 +133,14 @@ Change: Start, pause, resume and stop sending on your computer (starting and res
 
 | Tool | What it does | Access | Needs | Computer | Asks first | May wait for approval |
 |---|---|---|---|---|---|---|
-| `get_sending_settings` | Shows the sending settings of a computer: the daily limit, the sending hours, the do-not-contact list, what to do with required form fields contactID cannot answer (skip the website or answer neutrally), the country and language... | view | nothing | yes | no | no |
+| `get_sending_settings` | Shows the sending settings of a computer: the daily limit, the sending hours, the pace between websites (the wait between one website and the next, breaks after a number of websites, an hourly limit and the wait before another page of... | view | nothing | yes | no | no |
 | `get_sending_status` | Shows whether contactID is sending and on which computer: each computer of the account (online, whether AI apps may use it, the extension version) with what it last reported (sending, paused or waiting and why, how far the run got, the... | view | nothing | no | no | no |
 | `close_website_being_sent` | Closes one website that is being sent right now on the owner's computer (its tab closes), like the close button on its card in the extension: for a website that is stuck. | change | `url` | yes | no | no |
 | `pause_sending` | Pauses sending on the owner's computer (every computer that is sending, or the one named): the websites being sent at that moment finish, the others stay Queued. | change | nothing | yes | no | no |
 | `resume_sending` | Resumes a run that is paused on the owner's computer (paused there or by pause_sending, or stopped because the websites or the AI balance ran out). Reaches people outside the account. | change | nothing | yes | yes | yes |
 | `start_sending` | Starts sending the Queued websites from the owner's computer: contactID opens each one, fills its contact form with the Agent's details and message, and sends it (or with several Agents in an A/B split test: split; or each category with... Reaches people outside the account. | change | nothing | yes | yes | yes |
 | `stop_sending` | Stops sending on the owner's computer (every computer that is sending, or the one named), like the Stop button in the extension: the tabs being sent close and those websites go back to Queued with the rest (nothing is deleted). | change | nothing | yes | no | no |
-| `update_sending_settings` | Changes sending settings of a computer: the daily limit (0 = none), the sending hours, entries added to or removed from the do-not-contact list, what to do with required fields contactID cannot answer (skip or neutral), the country and... | change | nothing | yes | yes | yes |
+| `update_sending_settings` | Changes sending settings of a computer: the daily limit (0 = none), the sending hours, the pace between websites (the wait between one website and the next, breaks, an hourly limit, the wait before another page of the same website;... | change | nothing | yes | yes | yes |
 
 ## Find websites
 

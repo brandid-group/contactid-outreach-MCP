@@ -3,7 +3,7 @@
   "name": "io.github.brandid-group/contactid-outreach-mcp",
   "title": "contactID",
   "description": "Find businesses and send your message through their website contact forms, from your AI app.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "websiteUrl": "https://contactid.ai/ai-assist-guide?utm_source=mcp_registry&utm_medium=mcp",
   "repository": {
     "url": "https://github.com/brandid-group/contactid-outreach-MCP",
@@ -20,7 +20,7 @@
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "@contactid/mcp",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "transport": {
         "type": "stdio"
       }
