@@ -12,6 +12,8 @@ and the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   sign-in, as a sign-in made for the old address is refused.
 - An answer 410 from the server (an address that is no longer in use) now says so and names the address to use,
   instead of only "contactID answered 410".
+- The tests pass on Windows: a checkout there turned line ends into CRLF and one test read `.env.example` as if it
+  had values. The repository now keeps LF line ends in every checkout (`.gitattributes`).
 
 ### Changed
 

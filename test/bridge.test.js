@@ -285,6 +285,7 @@ test('the manifests agree with each other and hold no secret', () => {
     assert.ok(!/cid_(at|rt|ac)_[A-Za-z0-9_-]{8,}|sk_(live|test)_|-----BEGIN [A-Z ]*PRIVATE KEY|mongodb(\+srv)?:\/\/|contactid\.brandid\.app/.test(text), 'something that does not belong in ' + f);
     assert.ok(!/[\u2013\u2014]/.test(text), 'a long dash in ' + f);
   }
-  const envLines = fs.readFileSync(path.join(repo, '.env.example'), 'utf8').split('\n').filter(l => /^[A-Z_]+=/.test(l));
+  // either line end: a Windows checkout (core.autocrlf) gives CRLF, and "NAME=\r" is still a name with no value
+  const envLines = fs.readFileSync(path.join(repo, '.env.example'), 'utf8').split(/\r?\n/).filter(l => /^[A-Z_]+=/.test(l));
   assert.ok(envLines.length >= 3 && envLines.every(l => /^[A-Z_]+=$/.test(l)), 'names only, no values');
 });

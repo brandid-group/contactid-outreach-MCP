@@ -1,0 +1,3 @@
+# Every text file keeps LF line ends in every checkout, Windows included (git there turns them into CRLF by default,
+# core.autocrlf): the tests, npm pack and the docs check then see the same bytes on every system.
+* text=auto eol=lf
